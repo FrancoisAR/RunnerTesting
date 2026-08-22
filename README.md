@@ -7,6 +7,20 @@ mix in between, in both legacy (non-SDK-style) and modern (SDK-style) MSBuild pr
 Each solution folder is self-contained (its own `.sln`, its own `README.md`) and maps to one
 `.github/workflows/*.yml` pinned to whatever runner image that combination actually needs.
 
+## Building everything locally
+
+```powershell
+./build-all.ps1                  # dotnet build every solution, Debug config
+./build-all.ps1 -Configuration Release
+./build-all.ps1 -FullMSBuild     # also attempt the legacy IIS web projects via nuget restore + full MSBuild.exe
+```
+
+Without `-FullMSBuild`, Sol01, Sol05, Sol07, and Sol09 each report `FAILED (expected)` — every
+project in them builds except their one genuine IIS-hosted ASP.NET (System.Web) project, which
+needs a packages.config restore plus full MSBuild.exe with the ASP.NET/web development workload
+(see the caveat section below). `-FullMSBuild` attempts that too, if `nuget.exe` and a Visual
+Studio/Build Tools install with that workload are discoverable on the machine.
+
 ## Folder convention
 
 Every solution follows the same layout:
