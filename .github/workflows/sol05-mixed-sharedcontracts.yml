@@ -1,0 +1,44 @@
+name: Sol05-Mixed-SharedContracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol05-Mixed-SharedContracts/**'
+      - '.github/workflows/sol05-mixed-sharedcontracts.yml'
+  pull_request:
+    paths:
+      - 'Sol05-Mixed-SharedContracts/**'
+      - '.github/workflows/sol05-mixed-sharedcontracts.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # WebApi.Legacy needs the ASP.NET/web development MSBuild workload; pin windows-2022
+    # rather than windows-latest to guarantee it's present.
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: Sol05-Mixed-SharedContracts
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore packages.config packages
+        run: nuget restore Sol05-Mixed-SharedContracts.sln
+
+      - name: Restore PackageReference projects
+        run: msbuild Sol05-Mixed-SharedContracts.sln /t:Restore /p:Configuration=Release
+
+      - name: Build (full MSBuild)
+        run: msbuild Sol05-Mixed-SharedContracts.sln /p:Configuration=Release /m
+
+      - name: Test
+        run: dotnet test Tests/Contracts.Tests/Contracts.Tests.csproj --configuration Release

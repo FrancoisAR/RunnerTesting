@@ -1,0 +1,44 @@
+name: Sol07-AspNet-ClassicWebsite
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol07-AspNet-ClassicWebsite/**'
+      - '.github/workflows/sol07-aspnet-classicwebsite.yml'
+  pull_request:
+    paths:
+      - 'Sol07-AspNet-ClassicWebsite/**'
+      - '.github/workflows/sol07-aspnet-classicwebsite.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Website (MVC 5, System.Web/IIS) needs the ASP.NET/web development MSBuild workload;
+    # pin windows-2022 rather than windows-latest to guarantee it's present.
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: Sol07-AspNet-ClassicWebsite
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore packages.config packages
+        run: nuget restore Sol07-AspNet-ClassicWebsite.sln
+
+      - name: Restore PackageReference projects
+        run: msbuild Sol07-AspNet-ClassicWebsite.sln /t:Restore /p:Configuration=Release
+
+      - name: Build (full MSBuild)
+        run: msbuild Sol07-AspNet-ClassicWebsite.sln /p:Configuration=Release /m
+
+      - name: Test
+        run: dotnet test Tests/Website.Tests/Website.Tests.csproj --configuration Release

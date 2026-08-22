@@ -1,0 +1,45 @@
+name: Sol01-NetFx48-Legacy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol01-NetFx48-Legacy/**'
+      - '.github/workflows/sol01-netfx48-legacy.yml'
+  pull_request:
+    paths:
+      - 'Sol01-NetFx48-Legacy/**'
+      - '.github/workflows/sol01-netfx48-legacy.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Pinned to windows-2022 (not windows-latest) so the "ASP.NET and web development" MSBuild
+    # workload (Microsoft.VisualStudio.Workload.NetWeb) needed by Legacy.WebApi is guaranteed to
+    # be present, regardless of which Visual Studio version windows-latest currently points to.
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: Sol01-NetFx48-Legacy
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore packages.config packages
+        run: nuget restore Sol01-NetFx48-Legacy.sln
+
+      - name: Restore PackageReference projects
+        run: msbuild Sol01-NetFx48-Legacy.sln /t:Restore /p:Configuration=Release
+
+      - name: Build (full MSBuild)
+        run: msbuild Sol01-NetFx48-Legacy.sln /p:Configuration=Release /m
+
+      - name: Test
+        run: dotnet test Tests/Legacy.Tests/Legacy.Tests.csproj --configuration Release

@@ -1,0 +1,56 @@
+name: Sol08-AspNetCore-RazorReact
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol08-AspNetCore-RazorReact/**'
+      - '.github/workflows/sol08-aspnetcore-razorreact.yml'
+  pull_request:
+    paths:
+      - 'Sol08-AspNetCore-RazorReact/**'
+      - '.github/workflows/sol08-aspnetcore-razorreact.yml'
+  workflow_dispatch:
+
+jobs:
+  dotnet:
+    # Pure net8, fully SDK-style: no Windows-only dependency.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Sol08-AspNetCore-RazorReact
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol08-AspNetCore-RazorReact.sln
+
+      - name: Build
+        run: dotnet build Sol08-AspNetCore-RazorReact.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Tests/Domain8.Tests/Domain8.Tests.csproj --configuration Release --no-build
+
+  react:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Sol08-AspNetCore-RazorReact/Frontend/react-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: Sol08-AspNetCore-RazorReact/Frontend/react-app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build

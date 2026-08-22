@@ -1,0 +1,41 @@
+name: Sol03-Net8-Modern
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol03-Net8-Modern/**'
+      - '.github/workflows/sol03-net8-modern.yml'
+  pull_request:
+    paths:
+      - 'Sol03-Net8-Modern/**'
+      - '.github/workflows/sol03-net8-modern.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Pure net8, fully SDK-style: no Windows-only dependency, so this is the one solution
+    # in the repo worth matrix-building across all three GitHub-hosted OS families.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Sol03-Net8-Modern
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol03-Net8-Modern.sln
+
+      - name: Build
+        run: dotnet build Sol03-Net8-Modern.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Tests/Tests8.xUnit/Tests8.xUnit.csproj --configuration Release --no-build

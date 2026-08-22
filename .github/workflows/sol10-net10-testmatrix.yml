@@ -1,0 +1,43 @@
+name: Sol10-Net10-TestMatrix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol10-Net10-TestMatrix/**'
+      - '.github/workflows/sol10-net10-testmatrix.yml'
+  pull_request:
+    paths:
+      - 'Sol10-Net10-TestMatrix/**'
+      - '.github/workflows/sol10-net10-testmatrix.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Tests.MSTestFx48 targets net48, so this needs the .NET Framework targeting pack,
+    # which is only preinstalled on Windows runner images.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Sol10-Net10-TestMatrix
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol10-Net10-TestMatrix.sln
+
+      - name: Build
+        run: dotnet build Sol10-Net10-TestMatrix.sln --configuration Release --no-restore
+
+      - name: Test (xUnit)
+        run: dotnet test Tests/Tests.xUnit10/Tests.xUnit10.csproj --configuration Release --no-build
+
+      - name: Test (NUnit)
+        run: dotnet test Tests/Tests.NUnit10/Tests.NUnit10.csproj --configuration Release --no-build
+
+      - name: Test (MSTest, net48)
+        run: dotnet test Tests/Tests.MSTestFx48/Tests.MSTestFx48.csproj --configuration Release --no-build

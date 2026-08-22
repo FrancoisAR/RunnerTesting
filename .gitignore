@@ -315,6 +315,10 @@ FakesAssemblies/
 .ntvs_analysis.dat
 node_modules/
 
+# Front-end build output (Vite/CRA/etc.)
+dist/
+dist-ssr/
+
 # Visual Studio 6 build log
 *.plg
 

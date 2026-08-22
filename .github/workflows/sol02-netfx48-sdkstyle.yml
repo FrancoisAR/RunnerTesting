@@ -1,0 +1,37 @@
+name: Sol02-NetFx48-SdkStyle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol02-NetFx48-SdkStyle/**'
+      - '.github/workflows/sol02-netfx48-sdkstyle.yml'
+  pull_request:
+    paths:
+      - 'Sol02-NetFx48-SdkStyle/**'
+      - '.github/workflows/sol02-netfx48-sdkstyle.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # net48 (even SDK-style) needs the .NET Framework targeting pack, which is only
+    # preinstalled on Windows runner images.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Sol02-NetFx48-SdkStyle
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol02-NetFx48-SdkStyle.sln
+
+      - name: Build
+        run: dotnet build Sol02-NetFx48-SdkStyle.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Tests/Modern.Tests/Modern.Tests.csproj --configuration Release --no-build

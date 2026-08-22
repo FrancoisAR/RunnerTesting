@@ -1,0 +1,40 @@
+name: Sol04-Net10-Blazor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol04-Net10-Blazor/**'
+      - '.github/workflows/sol04-net10-blazor.yml'
+  pull_request:
+    paths:
+      - 'Sol04-Net10-Blazor/**'
+      - '.github/workflows/sol04-net10-blazor.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Pure net10, fully SDK-style, cross-platform.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Sol04-Net10-Blazor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol04-Net10-Blazor.sln
+
+      - name: Build
+        run: dotnet build Sol04-Net10-Blazor.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Tests/Tests10.MSTest/Tests10.MSTest.csproj --configuration Release --no-build

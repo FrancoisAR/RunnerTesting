@@ -1,0 +1,67 @@
+name: Sol09-FullStack-Everything
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol09-FullStack-Everything/**'
+      - '.github/workflows/sol09-fullstack-everything.yml'
+  pull_request:
+    paths:
+      - 'Sol09-FullStack-Everything/**'
+      - '.github/workflows/sol09-fullstack-everything.yml'
+  workflow_dispatch:
+
+jobs:
+  dotnet:
+    # WebApi.Legacy needs the ASP.NET/web development MSBuild workload; pin windows-2022
+    # rather than windows-latest to guarantee it's present.
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: Sol09-FullStack-Everything
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore packages.config packages
+        run: nuget restore Sol09-FullStack-Everything.sln
+
+      - name: Restore PackageReference projects
+        run: msbuild Sol09-FullStack-Everything.sln /t:Restore /p:Configuration=Release
+
+      - name: Build (full MSBuild)
+        run: msbuild Sol09-FullStack-Everything.sln /p:Configuration=Release /m
+
+      - name: Test (Tests.xUnit)
+        run: dotnet test Tests/Tests.xUnit/Tests.xUnit.csproj --configuration Release
+
+      - name: Test (Tests.NUnit)
+        run: dotnet test Tests/Tests.NUnit/Tests.NUnit.csproj --configuration Release
+
+  react:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Sol09-FullStack-Everything/Frontend/react-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: Sol09-FullStack-Everything/Frontend/react-app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build

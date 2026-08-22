@@ -1,0 +1,41 @@
+name: Sol06-Mixed-Services
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Sol06-Mixed-Services/**'
+      - '.github/workflows/sol06-mixed-services.yml'
+  pull_request:
+    paths:
+      - 'Sol06-Mixed-Services/**'
+      - '.github/workflows/sol06-mixed-services.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # No System.Web/IIS project here, so plain dotnet build works even though a legacy
+    # non-SDK-style net48 project (Legacy.WinService) is in the mix. Still Windows-only
+    # because of the net48 targeting pack.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Sol06-Mixed-Services
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Sol06-Mixed-Services.sln
+
+      - name: Build
+        run: dotnet build Sol06-Mixed-Services.sln --configuration Release --no-restore
+
+      - name: Test (Legacy.Tests.NUnit)
+        run: dotnet test Tests/Legacy.Tests.NUnit/Legacy.Tests.NUnit.csproj --configuration Release --no-build
+
+      - name: Test (Modern.Tests.NUnit)
+        run: dotnet test Tests/Modern.Tests.NUnit/Modern.Tests.NUnit.csproj --configuration Release --no-build
